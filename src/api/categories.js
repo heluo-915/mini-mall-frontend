@@ -1,0 +1,23 @@
+export async function getCategories() {
+  const response = await fetch('/api/categories')
+
+  if (!response.ok) {
+    throw new Error('分类加载失败')
+  }
+
+  return response.json()
+}
+export async function createCategory(name) {
+  const response = await fetch('/api/categories', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ name })
+  })
+
+  if (!response.ok) {
+    const data = await response.json()
+    throw new Error(data.message || '新增分类失败')
+  }
+}

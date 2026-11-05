@@ -1,0 +1,121 @@
+@import './base.css';
+
+#app {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+section {
+  min-width: 0;
+  padding: 0;
+}
+
+h1,
+h2 {
+  margin-bottom: 16px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  max-width: 100%;
+  padding: 6px 10px;
+}
+
+button {
+  padding: 6px 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+@media (max-width: 640px) {
+  #app {
+    padding: 16px 12px;
+  }
+}
+.top-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 32px;
+  margin-bottom: 16px;
+}
+
+.top-panels form {
+  width: 100%;
+  max-width: 400px;
+}
+
+.top-panels form > div {
+  width: 100%;
+}
+
+.top-panels label {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.top-panels input {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 800px) {
+  .top-panels {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+.product-search {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.product-search input {
+  width: 280px;
+  max-width: 100%;
+}
+
+.admin-panels {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.top-panels form > label {
+  width: 100%;
+}
