@@ -2,20 +2,28 @@
 import { getAdminRefunds, reviewRefund, refundStatus } from '../api/refunds.js'
 export default {
   emits: ['refund-reviewed'],
+  // 初始化当前组件的数据、表单或界面状态
   data() {
     return { records: [], total: 0, status: 'PENDING', pageNum: 1, pageSize: 10,
       loading: false, reviewing: false, remarks: {}, outcomes: {}, error: '', message: '', active: true }
   },
   computed: {
+    // 汇总当前请求状态，判断是否需要禁用重复操作
     busy() { return this.loading || this.reviewing },
+    // 根据总记录数和每页数量计算总页数
     pages() { return Math.ceil(this.total / this.pageSize) }
   },
+  // 组件挂载后加载首次展示所需的数据
   mounted() { this.load() },
+  // 组件卸载时标记审核面板失效，避免异步审核结果继续通知父组件
   beforeUnmount() { this.active = false },
   methods: {
     refundStatus,
+    // 将金额格式化为保留两位小数的展示文本
     price(value) { return Number(value).toFixed(2) },
+    // 将接口时间转换为便于阅读的日期时间文本
     time(value) { return value ? String(value).replace('T', ' ').slice(0, 19) : '—' },
+    // 加载退款申请分页，并初始化各申请的审核说明和模拟结果
     async load() {
       if (this.loading) return
       this.loading = true
@@ -30,8 +38,11 @@ export default {
       } catch (error) { this.records = []; this.total = 0; this.error = error.message || '退款申请加载失败' }
       finally { this.loading = false }
     },
+    // 改变退款状态筛选后回到第一页重新加载
     async filter() { if (this.busy) return; this.pageNum = 1; await this.load() },
+    // 按方向切换退款申请页码并重新加载
     async page(step) { if (this.busy) return; this.pageNum += step; await this.load() },
+    // 校验审核说明，提交同意或拒绝结果并刷新退款申请列表
     async review(request, approved) {
       if (this.busy) return
       const remark = this.remarks[request.id].trim()

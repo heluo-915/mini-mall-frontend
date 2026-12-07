@@ -7,6 +7,7 @@ import {
   deleteAddress
 } from '../api/addresses.js'
 
+// 创建一份空白收货地址表单
 function emptyForm() {
   return {
     receiverName: '',
@@ -20,6 +21,7 @@ function emptyForm() {
 }
 
 export default {
+  // 初始化当前组件的数据、表单或界面状态
   data() {
     return {
       addresses: [],
@@ -35,14 +37,17 @@ export default {
     }
   },
   computed: {
+    // 汇总当前请求状态，判断是否需要禁用重复操作
     busy() {
       return this.loading || this.saving || this.mutating
     }
   },
+  // 组件挂载后加载首次展示所需的数据
   mounted() {
     this.loadAddresses()
   },
   methods: {
+    // 加载当前用户的地址列表并处理加载状态及错误
     async loadAddresses() {
       if (this.loading) return
       this.loading = true
@@ -56,6 +61,7 @@ export default {
         this.loading = false
       }
     },
+    // 清空地址表单，进入新增地址状态
     startCreate() {
       if (this.busy) return
       this.form = emptyForm()
@@ -64,6 +70,7 @@ export default {
       this.message = ''
       this.formVisible = true
     },
+    // 复制选中地址到表单，进入地址编辑状态
     startEdit(address) {
       if (this.busy) return
       this.form = {
@@ -80,6 +87,7 @@ export default {
       this.message = ''
       this.formVisible = true
     },
+    // 关闭地址表单并清理表单错误
     closeForm() {
       if (this.saving) return
       this.formVisible = false
@@ -87,6 +95,7 @@ export default {
       this.form = emptyForm()
       this.formError = ''
     },
+    // 校验地址表单，按新增或编辑状态提交并刷新列表
     async save() {
       if (this.busy) return
       this.saving = true
@@ -110,6 +119,7 @@ export default {
         this.saving = false
       }
     },
+    // 将选中地址设为默认地址后刷新地址列表
     async makeDefault(address) {
       if (this.busy) return
       this.mutating = true
@@ -125,6 +135,7 @@ export default {
         this.mutating = false
       }
     },
+    // 删除选中地址，并刷新剩余地址与默认标记
     async remove(address) {
       if (this.busy) return
       if (!window.confirm('确定删除这条收货地址吗？')) return

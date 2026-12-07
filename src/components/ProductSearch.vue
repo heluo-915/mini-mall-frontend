@@ -21,7 +21,7 @@ export default {
 
 <template>
   <form class="product-search" @submit.prevent="$emit('search')">
-    <select :value="selectedCategoryId ?? ''" :disabled="loading" @change="$emit(
+    <select aria-label="商品分类" :value="selectedCategoryId ?? ''" :disabled="loading" @change="$emit(
       'category-change',
       $event.target.value === '' ? null : Number($event.target.value)
     )">
@@ -31,7 +31,7 @@ export default {
         {{ category.name }}
       </option>
     </select>
-    <input :value="keyword" @input="$emit('update:keyword', $event.target.value)" placeholder="请输入商品名称"
+    <input aria-label="搜索商品名称" :value="keyword" @input="$emit('update:keyword', $event.target.value)" placeholder="请输入商品名称"
       :disabled="loading" />
 
     <button type="submit" :disabled="loading">

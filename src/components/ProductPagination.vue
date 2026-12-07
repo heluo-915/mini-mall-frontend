@@ -8,6 +8,7 @@ export default {
   },
   emits: ['prev', 'next', 'page-size-change'],
   computed: {
+    // 根据总记录数和每页数量计算总页数
     totalPages() {
       return Math.ceil(this.total / this.pageSize)
     }
@@ -16,7 +17,7 @@ export default {
 </script>
 
 <template>
-  <div>
+  <div class="pagination">
     <label>
       每页显示：
       <select
@@ -24,9 +25,9 @@ export default {
         :disabled="loading"
         @change="$emit('page-size-change', Number($event.target.value))"
       >
-        <option :value="1">1条</option>
-        <option :value="2">2条</option>
-        <option :value="10">10条</option>
+                <option :value="2">2条</option>
+        <option :value="4">4条</option>
+        <option :value="8">8条</option>
       </select>
     </label>
 

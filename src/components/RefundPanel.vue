@@ -3,13 +3,19 @@ import { applyRefund, getRefunds, refundStatus } from '../api/refunds.js'
 export default {
   props: { order: { type: Object, required: true }, disabled: Boolean },
   emits: ['busy-change', 'refund-changed'],
+  // 初始化当前组件的数据、表单或界面状态
   data() { return { reason: '', requests: [], loading: false, error: '', active: true } },
+  // 组件挂载后加载首次展示所需的数据
   mounted() { this.loadHistory() },
+  // 组件卸载时标记退款面板失效，避免继续通知父组件
   beforeUnmount() { this.active = false; this.$emit('busy-change', false) },
   methods: {
     refundStatus,
+    // 将金额格式化为保留两位小数的展示文本
     price(value) { return Number(value).toFixed(2) },
+    // 将接口时间转换为便于阅读的日期时间文本
     time(value) { return value ? String(value).replace('T', ' ').slice(0, 19) : '—' },
+    // 加载当前订单的退款申请及退款尝试记录
     async loadHistory() {
       this.loading = true
       this.error = ''
@@ -17,6 +23,7 @@ export default {
       catch (error) { this.error = error.message || '退款历史加载失败' }
       finally { this.loading = false }
     },
+    // 校验退款原因并提交整单退款申请，完成后通知父组件刷新订单
     async apply() {
       if (this.loading || this.disabled || this.order.orderStatus !== 2) return
       const reason = this.reason.trim()

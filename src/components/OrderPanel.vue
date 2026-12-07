@@ -8,6 +8,7 @@ export default {
     props: {
         latestOrderNo: { type: String, default: '' }
     },
+    // 初始化当前组件的数据、表单或界面状态
     data() {
         return {
             refundBusy: false,
@@ -28,35 +29,43 @@ export default {
         }
     },
     computed: {
+        // 汇总当前请求状态，判断是否需要禁用重复操作
         busy() {
             return this.refundBusy || this.orderQueryLoading || this.cancelLoading || this.paymentLoading || this.historyLoading
         },
+        // 将订单状态及超时关闭原因转换为中文说明
         orderStatusText() {
             if (this.orderDetail?.orderStatus === 1 && this.orderDetail.cancelReason === 'PAYMENT_TIMEOUT') return '超时已关闭'
             return ({ 0: '待支付', 1: '已取消', 2: '已支付', 3: '退款处理中', 4: '已退款' })[this.orderDetail?.orderStatus] || '未知状态'
         }
     },
     watch: {
+        // 收到最新订单号时自动打开该订单详情
         latestOrderNo(value) {
             if (value) this.showOrder(value)
         }
     },
+    // 组件卸载时标记页面失效，避免异步结果继续触发页面联动
     beforeUnmount() {
         this.active = false
     },
     methods: {
+        // 将金额格式化为保留两位小数的展示文本
         formatPrice(value) {
             return Number(value).toFixed(2)
         },
+        // 将接口时间转换为便于阅读的日期时间文本
         formatTime(value) {
             return value ? String(value).replace('T', ' ').slice(0, 19) : '—'
         },
+        // 退款操作后重新加载当前订单，并通知父组件刷新关联数据
         async handleRefundChanged(message) {
             const orderNo = this.orderDetail?.orderNo
             if (orderNo) await this.loadOrder(orderNo)
             this.refundMessage = message
             if (this.active) this.$emit('refund-changed')
         },
+        // 请求指定订单详情并更新查询状态及错误提示
         async loadOrder(orderNo) {
             this.orderQueryLoading = true
             this.orderQueryError = ''
@@ -69,6 +78,7 @@ export default {
                 this.orderQueryLoading = false
             }
         },
+        // 检查订单号并清理旧操作提示，再执行订单查询
         async queryOrder() {
             if (this.busy) return
             const orderNo = this.queryOrderNo.trim()
@@ -85,11 +95,13 @@ export default {
             }
             await this.loadOrder(orderNo)
         },
+        // 接收外部选择的订单号，填入查询框并加载订单
         async showOrder(orderNo) {
             if (this.busy) return
             this.queryOrderNo = orderNo
             await this.queryOrder()
         },
+        // 请求指定订单的支付流水列表
         async loadHistory(orderNo) {
             this.historyLoading = true
             this.historyError = ''
@@ -102,11 +114,13 @@ export default {
                 this.historyLoading = false
             }
         },
+        // 展开当前订单的支付记录并加载流水
         async showPaymentHistory() {
             if (this.busy || !this.orderDetail) return
             this.showHistory = true
             await this.loadHistory(this.orderDetail.orderNo)
         },
+        // 发起指定结果的模拟支付，完成后重新查询订单并通知父组件
         async pay(outcome) {
             if (this.busy || this.orderDetail?.orderStatus !== 0 || this.orderDetail.paymentExpired) return
             const orderNo = this.orderDetail.orderNo
@@ -129,6 +143,7 @@ export default {
                 if (this.active) this.$emit('payment-changed')
             }
         },
+        // 取消当前待支付订单，并通知父组件更新订单和库存展示
         async cancelOrder() {
             if (this.busy || this.orderDetail?.orderStatus !== 0) return
             const orderNo = this.orderDetail.orderNo

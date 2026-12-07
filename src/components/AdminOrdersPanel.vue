@@ -1,25 +1,34 @@
 <script>
 import { getAdminOrders, getAdminOrder } from '../api/adminOrders.js'
 import { refundStatus } from '../api/refunds.js'
+// 创建空白的管理员订单筛选条件
 function emptyFilters() { return { orderNo: '', userId: '', username: '', status: '' } }
 export default {
+  // 初始化当前组件的数据、表单或界面状态
   data() {
     return { filters: emptyFilters(), applied: emptyFilters(), orders: [], total: 0, pageNum: 1, pageSize: 10,
       loading: false, detailLoading: false, error: '', detailError: '', detail: null }
   },
   computed: {
+    // 汇总当前请求状态，判断是否需要禁用重复操作
     busy() { return this.loading || this.detailLoading },
+    // 根据总记录数和每页数量计算总页数
     pages() { return Math.ceil(this.total / this.pageSize) }
   },
+  // 组件挂载后加载首次展示所需的数据
   mounted() { this.loadOrders() },
   methods: {
     refundStatus,
+    // 将金额格式化为保留两位小数的展示文本
     price(value) { return Number(value).toFixed(2) },
+    // 将接口时间转换为便于阅读的日期时间文本
     time(value) { return value ? String(value).replace('T', ' ').slice(0, 19) : '—' },
+    // 将订单状态和超时关闭原因转换为中文展示
     statusText(order) {
       if (order.orderStatus === 1 && order.cancelReason === 'PAYMENT_TIMEOUT') return '超时已关闭'
       return ({ 0: '待支付', 1: '已取消', 2: '已支付', 3: '退款处理中', 4: '已退款' })[order.orderStatus] || '未知状态'
     },
+    // 按已应用的筛选条件加载管理员订单分页并清理旧详情
     async loadOrders() {
       if (this.busy) return
       this.loading = true; this.error = ''; this.detail = null; this.detailError = ''
@@ -29,6 +38,7 @@ export default {
       } catch (error) { this.orders = []; this.total = 0; this.error = error.message || '订单加载失败' }
       finally { this.loading = false }
     },
+    // 校验并应用筛选条件，回到第一页查询订单
     async search() {
       if (this.busy) return
       const filters = Object.fromEntries(Object.entries(this.filters).map(([key, value]) => [key, value.trim()]))
@@ -36,13 +46,17 @@ export default {
       this.applied = filters; this.pageNum = 1
       await this.loadOrders()
     },
+    // 清空管理员订单筛选条件并重新查询
     async reset() {
       if (this.busy) return
       this.filters = emptyFilters(); this.applied = emptyFilters(); this.pageNum = 1
       await this.loadOrders()
     },
+    // 使用当前筛选条件刷新管理员订单列表
     async refreshOrders() { if (this.busy) return; await this.loadOrders() },
+    // 按指定方向切换订单页码并加载数据
     async page(step) { if (this.busy) return; this.pageNum += step; await this.loadOrders() },
+    // 请求选中订单的管理员详情、支付流水和退款记录
     async showDetail(orderNo) {
       if (this.busy) return
       this.detailLoading = true; this.detailError = ''; this.detail = null

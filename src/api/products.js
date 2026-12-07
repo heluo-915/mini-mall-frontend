@@ -1,3 +1,4 @@
+// 按商品编号请求商品详情
 export async function getProduct(id) {
   const response = await fetch(`/api/products/${id}`)
 
@@ -7,6 +8,7 @@ export async function getProduct(id) {
 
   return response.json()
 }
+// 将分页、关键词及分类条件组装为查询参数并请求商品列表
 export async function getProducts({
   pageNum,
   pageSize,
@@ -29,6 +31,7 @@ export async function getProducts({
 
   return response.json()
 }
+// 提交新增商品信息，当前接口成功后不返回商品编号
 export async function createProduct(form) {
   const response = await fetch('/api/products', {
     method: 'POST',
@@ -43,6 +46,7 @@ export async function createProduct(form) {
     throw new Error(data.message || '新增商品失败')
   }
 }
+// 提交商品名称、价格和分类的修改请求
 export async function updateProduct(id, form) {
   const response = await fetch(`/api/products/${id}`, {
     method: 'PUT',
@@ -61,6 +65,7 @@ export async function updateProduct(id, form) {
     throw new Error(data.message || '修改商品失败')
   }
 }
+// 提交指定商品的上下架状态修改
 export async function updateProductStatus(id, status) {
   const response = await fetch(`/api/products/${id}/status`, {
     method: 'PATCH',
@@ -76,6 +81,7 @@ export async function updateProductStatus(id, status) {
   }
 }
 
+// 将图片放入FormData，通过现有图片接口上传并返回图片地址
 export async function uploadProductImage(id, file) {
   const form = new FormData()
   form.append('file', file)

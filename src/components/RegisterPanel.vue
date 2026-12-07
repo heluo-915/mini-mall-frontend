@@ -1,5 +1,7 @@
 <script>
 export default {
+    emits: ['busy-change'],
+    // 初始化当前组件的数据、表单或界面状态
     data() {
         return {
             registerForm: {
@@ -10,7 +12,12 @@ export default {
             registerMessage: ''
         }
     },
+    watch: {
+        // 注册请求状态变化时通知父组件，控制账户弹窗交互
+        registerLoading(value) { this.$emit('busy-change', value) }
+    },
     methods: {
+        // 提交注册表单，成功后提示登录并清空密码
         async register() {
             if (this.registerLoading) {
                 return

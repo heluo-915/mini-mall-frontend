@@ -1,3 +1,4 @@
+// 请求全部商品分类列表
 export async function getCategories() {
   const response = await fetch('/api/categories')
 
@@ -7,6 +8,7 @@ export async function getCategories() {
 
   return response.json()
 }
+// 提交分类名称，创建新商品分类
 export async function createCategory(name) {
   const response = await fetch('/api/categories', {
     method: 'POST',

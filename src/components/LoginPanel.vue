@@ -1,6 +1,7 @@
 <script>
 export default {
-    emits: ['user-changed'],
+    emits: ['user-changed', 'busy-change'],
+    // 初始化当前组件的数据、表单或界面状态
     data() {
         return {
             loginForm: {
@@ -12,10 +13,16 @@ export default {
             currentUser: null
         }
     },
+    // 组件首次挂载时检查登录会话，并向父组件同步用户
     mounted() {
         this.checkSession()
     },
+    watch: {
+        // 登录请求状态变化时通知父组件，控制账户弹窗交互
+        loginLoading(value) { this.$emit('busy-change', value) }
+    },
     methods: {
+        // 提交账号密码，成功后同步登录用户并清空密码
         async login() {
             if (this.loginLoading) {
                 return
@@ -53,6 +60,7 @@ export default {
                 this.loginLoading = false
             }
         },
+        // 请求当前会话用户，恢复登录展示或提示未登录
         async checkSession() {
             this.loginLoading = true
 
@@ -82,6 +90,7 @@ export default {
                 this.loginLoading = false
             }
         },
+        // 请求注销会话，清空当前用户并通知父组件
         async logout() {
             if (this.loginLoading) {
                 return
@@ -116,38 +125,18 @@ export default {
 </script>
 
 <template>
-    <section>
-        <h2>用户登录</h2>
-        <form @submit.prevent="login">
-            <div>
-                <label>
-                    用户名：
-                    <input v-model="loginForm.username" autocomplete="username" :disabled="loginLoading" />
-                </label>
-            </div>
-
-            <div>
-                <label>
-                    密码：
-                    <input type="password" v-model="loginForm.password" autocomplete="current-password"
-                        :disabled="loginLoading" />
-                </label>
-                <button type="submit" :disabled="loginLoading">
-                    {{ loginLoading ? '登录中…' : '登录' }}
-                </button>
-
-
-                <p v-if="loginMessage">{{ loginMessage }}</p>
-                <button type="button" v-if="currentUser" @click="logout" :disabled="loginLoading">
-                    退出登录
-                </button>
-                <button type="button" @click="checkSession" :disabled="loginLoading">
-                    检查登录状态
-                </button>
-                <p v-if="currentUser">
-                    当前用户：{{ currentUser.username }}
-                </p>
-            </div>
-        </form>
-    </section>
+  <section>
+    <div v-if="currentUser" class="signed-in">
+      <span class="avatar">{{ currentUser.username.slice(0, 1).toUpperCase() }}</span>
+      <div><h3>{{ currentUser.username }}</h3><p>{{ currentUser.role === 'ADMIN' ? '管理员账号' : '商城会员' }} · 已登录</p></div>
+      <button type="button" @click="logout" :disabled="loginLoading">退出登录</button>
+      <button type="button" @click="checkSession" :disabled="loginLoading">检查登录状态</button>
+    </div>
+    <form v-else @submit.prevent="login">
+      <label>用户名<input v-model="loginForm.username" autocomplete="username" placeholder="请输入用户名" :disabled="loginLoading" required /></label>
+      <label>密码<input type="password" v-model="loginForm.password" autocomplete="current-password" placeholder="请输入密码" :disabled="loginLoading" required /></label>
+      <div class="auth-actions"><button type="submit" :disabled="loginLoading">{{ loginLoading ? '登录中…' : '登录账号' }}</button><button type="button" @click="checkSession" :disabled="loginLoading">检查登录状态</button></div>
+    </form>
+    <p v-if="loginMessage" class="helper-note" style="margin-top: 12px" role="status">{{ loginMessage }}</p>
+  </section>
 </template>

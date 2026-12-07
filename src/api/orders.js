@@ -1,3 +1,4 @@
+// 提交收货地址，结算勾选商品并取得订单编号
 export async function checkoutCart(addressId) {
   const response = await fetch('/api/orders/checkout', {
     method: 'POST',
@@ -8,6 +9,7 @@ export async function checkoutCart(addressId) {
   if (!response.ok) throw new Error(data?.message || '下单失败')
   return data
 }
+// 按订单号请求当前用户自己的订单详情
 export async function getOrder(orderNo) {
   const response = await fetch(
     `/api/orders/${encodeURIComponent(orderNo)}`
@@ -21,6 +23,7 @@ export async function getOrder(orderNo) {
 
   return data
 }
+// 请求取消当前用户的指定待支付订单
 export async function cancelOrder(orderNo) {
   const response = await fetch(
     `/api/orders/${encodeURIComponent(orderNo)}/cancel`,
@@ -32,6 +35,7 @@ export async function cancelOrder(orderNo) {
     throw new Error(data.message || '取消订单失败')
   }
 }
+// 按页码和每页数量请求当前用户的订单列表
 export async function getMyOrders({ pageNum, pageSize }) {
   const params = new URLSearchParams({
     pageNum: String(pageNum),
@@ -51,6 +55,7 @@ export async function getMyOrders({ pageNum, pageSize }) {
 
   return response.json()
 }
+// 请求模拟支付成功或失败，实际金额由后端订单决定
 export async function mockPayOrder(orderNo, outcome = 'SUCCESS') {
   const response = await fetch(`/api/orders/${encodeURIComponent(orderNo)}/payments/mock`, {
     method: 'POST',
@@ -62,6 +67,7 @@ export async function mockPayOrder(orderNo, outcome = 'SUCCESS') {
   return data
 }
 
+// 请求指定订单的支付流水列表
 export async function getOrderPayments(orderNo) {
   const response = await fetch(`/api/orders/${encodeURIComponent(orderNo)}/payments`)
   const data = await response.json().catch(() => null)

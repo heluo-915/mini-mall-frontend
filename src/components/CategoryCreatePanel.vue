@@ -8,12 +8,14 @@ export default {
     }
   },
   emits: ['create'],
+  // 初始化当前组件的数据、表单或界面状态
   data() {
     return {
       name: ''
     }
   },
   methods: {
+    // 清空新增分类输入框，供新增成功后继续填写
     resetForm() {
       this.name = ''
     }

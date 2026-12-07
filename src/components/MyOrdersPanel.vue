@@ -2,6 +2,7 @@
 import { getMyOrders } from '../api/orders.js'
 export default {
     emits: ['order-selected'],
+    // 初始化当前组件的数据、表单或界面状态
     data() {
         return {
             orders: [],
@@ -12,15 +13,18 @@ export default {
             error: ''
         }
     },
+    // 组件挂载后加载首次展示所需的数据
     mounted() {
         this.loadOrders()
     },
     computed: {
+        // 根据总记录数和每页数量计算总页数
         totalPages() {
             return Math.ceil(this.total / this.pageSize)
         }
     },
     methods: {
+        // 按当前页码加载本人订单，并同步总数及错误提示
         async loadOrders() {
             if (this.loading) return
 
@@ -44,9 +48,11 @@ export default {
                 this.loading = false
             }
         },
+        // 将金额格式化为保留两位小数的展示文本
         formatPrice(value) {
             return Number(value).toFixed(2)
         },
+        // 将订单状态及超时关闭原因转换为中文说明
         orderStatusText(status, cancelReason) {
             if (status === 1 && cancelReason === 'PAYMENT_TIMEOUT') return '超时已关闭'
             if (status === 0) return '待支付'
@@ -56,24 +62,28 @@ export default {
             if (status === 4) return '已退款'
             return '未知状态'
         },
+        // 切换到上一页并重新加载当前列表
         async prevPage() {
             if (this.loading || this.pageNum <= 1) return
 
             this.pageNum--
             await this.loadOrders()
         },
+        // 切换到下一页并重新加载当前列表
         async nextPage() {
             if (this.loading || this.pageNum >= this.totalPages) return
 
             this.pageNum++
             await this.loadOrders()
         },
+        // 回到第一页重新加载本人订单
         async refreshOrders() {
             if (this.loading) return
 
             this.pageNum = 1
             await this.loadOrders()
         },
+        // 将接口时间转换为便于阅读的日期时间文本
         formatTime(value) {
             if (!value) return '—'
 

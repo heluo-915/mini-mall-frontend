@@ -12,6 +12,7 @@ export default {
     }
   },
   emits: ['upload'],
+  // 初始化当前组件的数据、表单或界面状态
   data() {
     return {
       file: null,
@@ -20,27 +21,33 @@ export default {
     }
   },
   watch: {
+    // 切换商品时清空旧文件选择和图片预览
     'product.id'() {
       this.resetFile()
     },
+    // 商品主图更新后清空待上传文件和预览
     'product.imageUrl'() {
       this.resetFile()
     }
   },
+  // 组件卸载前释放图片预览地址
   beforeUnmount() {
     this.clearPreview()
   },
   methods: {
+    // 释放本地图片预览地址，避免重复选择造成资源占用
     clearPreview() {
       if (this.previewUrl) URL.revokeObjectURL(this.previewUrl)
       this.previewUrl = ''
     },
+    // 清空选中文件、预览和错误，并重置文件输入框
     resetFile() {
       this.clearPreview()
       this.file = null
       this.error = ''
       if (this.$refs.fileInput) this.$refs.fileInput.value = ''
     },
+    // 检查文件大小与空文件，记录选中文件并生成预览
     selectFile(event) {
       const file = event.target.files?.[0]
       this.resetFile()
@@ -55,6 +62,7 @@ export default {
       this.file = file
       this.previewUrl = URL.createObjectURL(file)
     },
+    // 检查已选文件后发出商品编号和图片上传事件
     submit() {
       if (this.loading) return
       if (!this.file) {
